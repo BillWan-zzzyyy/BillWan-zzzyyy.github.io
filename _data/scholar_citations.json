@@ -1,11 +1,14 @@
 {
-  "total_citations": 38,
-  "last_updated": "2026-11-23",
+  "total_citations": 40,
+  "last_updated": "2026-11-30",
   "articles": {
-    "9yKSN-GCB0IC": 29,
+    "9yKSN-GCB0IC": 30,
     "Y0pCki6q_DkC": 6,
+    "YsMSGLbcyi4C": 2,
     "W7OEmFMy1HYC": 2,
-    "YsMSGLbcyi4C": 1,
+    "LkGwnXOMwfcC": 0,
+    "_FxGoFyzp5QC": 0,
+    "ufrVoPGSRksC": 0,
     "WF5omc3nYNoC": 0,
     "eQOLeE2rZwMC": 0,
     "zYLM7Y9cAGgC": 0,
@@ -13,6 +16,6 @@
   },
   "cites_per_year": {
     "2025": 5,
-    "2026": 31
+    "2026": 33
   }
 }
