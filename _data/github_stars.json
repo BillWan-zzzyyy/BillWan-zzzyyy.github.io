@@ -1,10 +1,11 @@
 {
-  "total_stars": 13,
-  "last_updated": "2026-12-07",
+  "total_stars": 14,
+  "last_updated": "2026-12-14",
   "repos": {
     "BillWan-zzzyyy/Sky-Drive": 9,
     "BillWan-zzzyyy/BillWan-zzzyyy.github.io": 1,
     "BillWan-zzzyyy/Implied-volatility_Skewness": 1,
+    "BillWan-zzzyyy/paper-page-template": 1,
     "BillWan-zzzyyy/RampAvaiability": 1,
     "BillWan-zzzyyy/website-old": 1
   },
@@ -53,6 +54,10 @@
     {
       "date": "2026-12-07",
       "stars": 13
+    },
+    {
+      "date": "2026-12-14",
+      "stars": 14
     }
   ]
 }
