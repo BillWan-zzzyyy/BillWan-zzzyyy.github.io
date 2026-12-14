@@ -1,8 +1,8 @@
 {
-  "total_citations": 45,
-  "last_updated": "2026-12-07",
+  "total_citations": 46,
+  "last_updated": "2026-12-14",
   "articles": {
-    "9yKSN-GCB0IC": 33,
+    "9yKSN-GCB0IC": 34,
     "Y0pCki6q_DkC": 7,
     "YsMSGLbcyi4C": 3,
     "W7OEmFMy1HYC": 2,
@@ -16,6 +16,6 @@
   },
   "cites_per_year": {
     "2025": 5,
-    "2026": 37
+    "2026": 38
   }
 }
