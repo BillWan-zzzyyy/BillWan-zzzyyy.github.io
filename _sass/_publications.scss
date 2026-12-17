@@ -213,6 +213,21 @@
   color: var(--global-text-color-light);
 }
 
+// Outlined accent tag that marks a top venue, ahead of the venue name.
+.pub-entry__venue-tag {
+  display: inline-block;
+  margin-right: $sp-2;
+  padding: 0 6px;
+  border: 1px solid var(--global-theme-color);
+  border-radius: $r-md;
+  font-size: 0.8125rem;
+  font-weight: $fw-medium;
+  line-height: 18px;
+  white-space: nowrap;
+  color: var(--global-theme-color);
+  vertical-align: 1px;
+}
+
 // Optional highlight phrase, then text links separated by spaced bullets:
 // Best Paper Award  •  Paper  •  Project  •  Code  •  Video
 .pub-entry__links {

@@ -366,6 +366,7 @@ filtered_bibtex_keywords:
     pdf,
     poster,
     preview,
+    venue_tag,
     selected,
     summary,
     slides,

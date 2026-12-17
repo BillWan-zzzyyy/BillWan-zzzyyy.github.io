@@ -205,9 +205,15 @@
     {% assign entryyear = entry.year | strip %}
     {% if entrytype_text != '' or entryyear != '' %}
       <div class="pub-entry__venue">
-        {{- entrytype_text -}}
-        {%- if entrytype_text != '' and entryyear != '' %}, {% endif -%}
-        {{- entryyear -}}
+        {%- comment -%} Optional outlined tag for a top venue, e.g. venue_tag={ICLR 2027}; it carries the year, so the plain year is dropped. {%- endcomment -%}
+        {%- if entry.venue_tag -%}
+          <span class="pub-entry__venue-tag">{{ entry.venue_tag }}</span>
+          {{- entrytype_text -}}
+        {%- else -%}
+          {{- entrytype_text -}}
+          {%- if entrytype_text != '' and entryyear != '' %}, {% endif -%}
+          {{- entryyear -}}
+        {%- endif -%}
       </div>
     {% endif %}
 
