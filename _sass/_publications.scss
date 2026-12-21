@@ -97,7 +97,8 @@
   min-width: 0;
 }
 
-// Thumbnail: natural aspect ratio, capped height, no border or frame. The
+// Thumbnail: every preview sits in the same 16:10 box (180 x 112 on desktop);
+// the image files are cropped to 16:10, and cover only trims any rounding. The
 // <picture> keeps the reduced-motion still source.
 .pub-entry__media {
   figure {
@@ -113,9 +114,9 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: 150px;
-  object-fit: contain;
-  object-position: left top;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center;
   padding: 0;
   background: transparent;
   border: 0;
@@ -322,10 +323,6 @@
   .pub-entry__media {
     width: 100%;
     max-width: 360px;
-  }
-
-  .pub-entry__thumb {
-    max-height: 220px;
   }
 }
 
