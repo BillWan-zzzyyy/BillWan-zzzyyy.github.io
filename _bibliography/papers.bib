@@ -1,6 +1,23 @@
 ---
 ---
 
+@article{wang2026stvr,
+  title={STVR: Semantic Teleoperation Video Reconstruction for Low-Bandwidth Remote Driving},
+  author={Wang, Boyue and Huang✉, Zilin and Wan, Zhengyang and Luo, Yuhao and Yang, Ruolin and Sheng, Zihao and Wang, Tianyi and Chen✉, Sikai},
+  journal={Journal of Intelligent and Connected Vehicles},
+  year={2026},
+  bibtex_show={true},
+  abbr={JICV},
+  doi={10.26599/JICV.2026.9210121},
+  priority={0},
+  html={https://www.sciopen.com/article/10.26599/JICV.2026.9210121},
+  google_scholar_id={roLk4NBRz8UC},
+  preview={stvr.png},
+  summary={STVR sends scene state instead of pixels for remote driving: compact packets for vehicles and pedestrians, a road rendered from a pre-deployed HD map, and a very low-bitrate background, at about 11 kbps in total. On nuScenes replay nearby road users stay machine-recognizable, and in closed loop a machine driver using its view collided in 1 of 73 hazard variants, against 37 with H.265 at about the same rate.},
+  abstract={Teleoperated driving is becoming an operational component of highly automated vehicle deployment, yet it rests on streaming video whose several-to-tens-of-Mbps demand public cellular uplinks often cannot reliably sustain. We propose semantic teleoperation video reconstruction (STVR), which transmits primarily scene state rather than pixels and reconstructs continuous driving views at a dataset-average payload of about 11 kbps, ego pose included, over two hundred times below the H.265 camera stream of a commercial 5G field study. The view is decomposed into three semantic layers by predictability and task relevance: each safety-critical vehicle and pedestrian is accounted as a ten-byte state packet per frame, its geometry measured onboard and its category-typical appearance rebuilt from a pre-deployed asset library; the road surface is rendered from a pre-deployed vector high-definition map and the telemetered ego pose; the residual pixel layer (buildings, sky, vegetation) is coded at very low bitrate to cover missed detections. In task-level evaluation on nuScenes replay, near-field vehicles and pedestrians remain machine-recognizable, while matched-bitrate pixel baselines keep far fewer of them. In closed loop on a reconstructed real drive, a machine driver acting on STVR’s view collided in 1 of 73 hazard variants, against 37 on H.265 at about the same rate. Once onboard perception extracts scene state, transmitting state rather than pixels keeps the safety-relevant objects of the driving view machine-recognizable at a small fraction of the bandwidth, with the remaining ceiling set by onboard perception rather than the link.},
+  annotation={✉ Corresponding Author}
+}
+
 @article{luo2026flywheel,
   title={A Failure-Driven Data Flywheel for Post-Training Vision-Language-Action Models},
   author={Luo, Yuhao and Sheng, Zihao and Huang, Zilin and Wan, Zhengyang and Wang, Boyue and Yang, Ruolin and Wang, Shuai and Chen✉, Sikai},
