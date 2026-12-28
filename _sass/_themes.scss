@@ -51,6 +51,9 @@
   --pub-metric-bg: #e8e8ed;
   --pub-metric-hover: #dcdce1;
 
+  // Citation / star counts in the publication link row — warm grey.
+  --pub-count-color: #86706f;
+
   // Footer
   --global-footer-bg-color: #{$n-900};
   --global-footer-text-color: #{$n-300};
@@ -147,6 +150,9 @@ html[data-theme="dark"] {
   --pub-primary-hover: var(--global-hover-color);
   --pub-metric-bg: #3a3a3c;
   --pub-metric-hover: #48484a;
+
+  // Citation / star counts in the publication link row — warm grey.
+  --pub-count-color: #b9a19e;
 
   // Footer
   --global-footer-bg-color: #{$warm-dark-card};

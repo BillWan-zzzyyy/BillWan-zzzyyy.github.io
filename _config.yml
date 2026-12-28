@@ -362,6 +362,7 @@ filtered_bibtex_keywords:
     google_scholar_id,
     highlight,
     html,
+    huggingface,
     inspirehep_id,
     pdf,
     poster,

@@ -1,11 +1,13 @@
 """
 Fetch GitHub star counts for every non-fork repo owned by the site's GitHub user
-(`github_username` in _config.yml) plus every repo referenced via github_repo in
+(`github_username` in _config.yml) and for every repo referenced via github_repo in
 papers.bib (even if owned by someone else; deduplicated), and save to
 _data/github_stars.json:
 
-  total_stars   sum over the counted repos
-  repos         {full_name: stars} for owned repos with >= 1 star and all papers.bib repos
+  total_stars   sum over `repos` (owned repos only)
+  repos         {full_name: stars} for owned repos with >= 1 star and owned papers.bib repos
+  paper_repos   {github_repo as spelled in papers.bib: stars} for all papers.bib repos, owned
+                or not; per-paper counts only, never part of total_stars or history
   history       dated snapshots [{"date", "stars"}] of total_stars, sorted by date
   history_mode  "snapshot"; a previous history without it (old stargazer-timestamp
                 format) is discarded
@@ -14,7 +16,7 @@ GitHub limits stargazer timestamps to repo admins, so the history is recorded by
 script itself: each run overwrites today's snapshot, or appends one when the history is
 empty, the total changed, or the last snapshot is >= 7 days old (so flat weeks still plot).
 
-If the owned-repo listing fails, papers.bib repos are fetched as before, the other
+If the owned-repo listing fails, papers.bib repos are fetched as before, the other owned
 repos keep their cached counts (so a transient failure never shrinks the total), and
 no snapshot is recorded. Failed fetches fall back to cached values and the script exits 1.
 
@@ -206,28 +208,32 @@ def main():
 
     existing = load_existing()
     existing_repos = existing.get("repos", {})
+    existing_paper_repos = existing.get("paper_repos", {})
 
     result_repos: dict[str, int] = {}
+    paper_repos: dict[str, int] = {}
 
     # papers.bib repos first (keyed by their bib spelling so the site's
-    # repos[entry.github_repo] lookup resolves); owned ones reuse the listing count.
+    # paper_repos[entry.github_repo] lookup resolves); owned ones reuse the listing
+    # count and also go into result_repos, co-authors' repos only into paper_repos.
     owned_by_lower = {name.lower(): name for name in owned}
     for repo in bib_repos:
         owned_name = owned_by_lower.pop(repo.lower(), None)
         if owned_name is not None:
-            result_repos[repo] = owned[owned_name]
+            paper_repos[repo] = result_repos[repo] = owned[owned_name]
             print(f"  {repo}: {owned[owned_name]} stars (from listing)")
             continue
         print(f"  Fetching stars for {repo}...")
         stars = fetch_stars(repo)
         if stars is not None:
-            result_repos[repo] = stars
             print(f"    -> {stars} stars")
         else:
             any_failure = True
-            fallback = existing_repos.get(repo, 0)
-            result_repos[repo] = fallback
-            print(f"    -> fetch failed, using cached value: {fallback}")
+            stars = existing_paper_repos.get(repo, existing_repos.get(repo, 0))
+            print(f"    -> fetch failed, using cached value: {stars}")
+        paper_repos[repo] = stars
+        if user and repo.lower().startswith(f"{user.lower()}/"):
+            result_repos[repo] = stars
 
     if listing_failed:
         for name, count in existing_repos.items():
@@ -251,6 +257,7 @@ def main():
         "total_stars": total,
         "last_updated": today,
         "repos": result_repos,
+        "paper_repos": paper_repos,
         "history_mode": HISTORY_MODE,
         "history": history,
     }

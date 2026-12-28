@@ -7,9 +7,10 @@
 //
 // Restrained look modelled on a plain academic list: sans throughout, ink-navy
 // titles, one red accent for the link row, whitespace between entries, no
-// cards, chips, badges, shadows, fills or motion. Colors come from CSS variables
-// so dark mode follows _themes.scss. This partial is imported after `base`,
-// so equal-specificity rules here win over the legacy publication rules there.
+// cards, shadows or motion; the only filled element is the top-venue tag.
+// Colors come from CSS variables so dark mode follows _themes.scss. This partial
+// is imported after `base`, so equal-specificity rules here win over the legacy
+// publication rules there.
 
 // ---------------------------------------------------------------------------
 // Page meta line under the title: "9 papers · 35 citations on Google Scholar"
@@ -214,24 +215,39 @@
   color: var(--global-text-color-light);
 }
 
-// Outlined accent tag that marks a top venue, ahead of the venue name.
+// Near-black chip with an iridescent hairline that marks a top venue, ahead of
+// the venue name. Two background layers: fill (padding box) and hairline.
 .pub-entry__venue-tag {
   display: inline-block;
   margin-right: $sp-2;
-  padding: 0 6px;
-  border: 1px solid var(--global-theme-color);
-  border-radius: $r-md;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background:
+    linear-gradient(#0e0e12, #0e0e12) padding-box,
+    linear-gradient(100deg, #8b6cff, #3ea2ff, #3ad1b3, #f3c552, #ff6d9c) border-box;
   font-size: 0.8125rem;
   font-weight: $fw-medium;
   line-height: 18px;
   white-space: nowrap;
-  color: var(--global-theme-color);
+  color: #f4f4f6;
   vertical-align: 1px;
 }
 
-// Optional highlight phrase, then text links separated by spaced bullets:
-// Best Paper Award  •  Paper  •  Project  •  Code  •  Video
+html[data-theme="dark"] .pub-entry__venue-tag {
+  background:
+    linear-gradient(#2a2a30, #2a2a30) padding-box,
+    linear-gradient(100deg, #8b6cff, #3ea2ff, #3ad1b3, #f3c552, #ff6d9c) border-box;
+}
+
+// Optional highlight phrase, then "icon + label" links separated by a gap, with
+// a warm-grey citation / star count after Paper and Code. Wraps between items.
 .pub-entry__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 18px;
+  row-gap: 4px;
   margin-top: $sp-1;
   font-family: $ff-sans;
   font-size: 0.9375rem;
@@ -267,20 +283,46 @@
     text-decoration: underline;
     text-underline-offset: 3px;
   }
+
+  i {
+    margin-right: 6px;
+    font-size: 0.95em;
+  }
+
+  // Inline-block keeps the Code link's hover underline off the number.
+  .pub-entry__count {
+    display: inline-block;
+    margin-left: 5px;
+    font-size: 0.8125rem;
+    font-weight: $fw-regular;
+    font-variant-numeric: tabular-nums;
+    color: var(--pub-count-color);
+    text-decoration: none;
+  }
+
+  a.pub-entry__count:hover,
+  a.pub-entry__count:focus-visible {
+    color: var(--global-hover-color);
+    text-decoration: none;
+  }
+}
+
+.pub-entry__link {
+  white-space: nowrap;
+}
+
+.pub-entry__svg {
+  width: 1em;
+  height: 1em;
+  margin-right: 6px;
+  fill: currentColor;
+  vertical-align: -0.125em;
 }
 
 .pub-entry__highlight {
   font-weight: $fw-bold;
   white-space: nowrap;
   color: var(--global-theme-color);
-}
-
-// The template puts a no-break space before the bullet and a normal space after
-// it (so the row wraps after a bullet);
-// the padding widens that to roughly 0.6em per side.
-.pub-entry__sep {
-  padding: 0 0.3em;
-  color: var(--global-text-color-light);
 }
 
 // Collapsible video panel (only with enable_video_embedding), toggled by

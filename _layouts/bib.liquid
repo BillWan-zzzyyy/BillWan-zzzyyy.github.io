@@ -3,7 +3,7 @@
 {%- comment -%}
   One publication entry (jekyll-scholar bibliography_template), four lines
   beside a thumbnail: title (links to the project page, else the paper),
-  authors, "<full venue>, <year>", and a row of text links preceded by an
+  authors, "<full venue>, <year>", and a row of icon links preceded by an
   optional bold `highlight` phrase (e.g. highlight={Best Paper Award}).
   Fields such as summary, abbr, abstract and bibtex_show stay in papers.bib
   but are not rendered. Styles live in _sass/_publications.scss.
@@ -205,7 +205,7 @@
     {% assign entryyear = entry.year | strip %}
     {% if entrytype_text != '' or entryyear != '' %}
       <div class="pub-entry__venue">
-        {%- comment -%} Optional outlined tag for a top venue, e.g. venue_tag={ICLR 2027}; it carries the year, so the plain year is dropped. {%- endcomment -%}
+        {%- comment -%} Optional chip for a top venue, e.g. venue_tag={ICLR 2027}; it carries the year, so the plain year is dropped. {%- endcomment -%}
         {%- if entry.venue_tag -%}
           <span class="pub-entry__venue-tag">{{ entry.venue_tag }}</span>
           {{- entrytype_text -}}
@@ -218,11 +218,13 @@
     {% endif %}
 
     {%- comment -%}
-      Optional bold `highlight` phrase, then text links joined by a spaced
-      bullet, only for fields that exist: Paper, Project, Code, Video, PDF
-      (when distinct from Paper), then Slides, Poster, Supp, Blog. The video
-      toggle button (enable_video_embedding) must stay a direct child of this
-      row: assets/js/common.js looks for its panel in control.parent().parent().
+      Optional bold `highlight` phrase, then "icon + label" links, only for
+      fields that exist: Paper (+ citation count), Website, Code (+ star count),
+      Hugging Face, Video, PDF (when distinct from Paper), Slides, Poster, Supp,
+      Blog. Each item is one nowrap wrapper; all gaps come from CSS, so keep
+      icon, label and count free of whitespace. The video toggle button
+      (enable_video_embedding) must stay a direct child of this row:
+      assets/js/common.js looks for its panel in control.parent().parent().
     {%- endcomment -%}
     {% assign pub_links = '' | split: '' %}
     {% if entry.highlight %}
@@ -230,26 +232,72 @@
       {% assign pub_links = pub_links | push: pub_link %}
     {% endif %}
     {% if paper_url %}
-      {% capture pub_link %}<a href="{{ paper_url }}">Paper</a>{% endcapture %}
+      {% assign cite_count = site.data.scholar_citations.articles[entry.google_scholar_id] %}
+      {% assign cite_html = '' %}
+      {% if cite_count > 0 %}
+        {% assign cite_label = cite_count | append: ' citations' %}
+        {% if cite_count == 1 %}{% assign cite_label = '1 citation' %}{% endif %}
+        {% assign cite_paper = site.scholar_userid | append: ':' | append: entry.google_scholar_id %}
+        {%- capture cite_url -%}
+          https://scholar.google.com/citations?view_op=view_citation&hl=en&user={{ site.scholar_userid }}&citation_for_view={{ cite_paper }}
+        {%- endcapture -%}
+        {%- capture cite_html -%}
+          <a class="pub-entry__count" href="{{ cite_url }}" title="{{ cite_label }}" aria-label="{{ cite_label }}">{{ cite_count }}</a>
+        {%- endcapture -%}
+      {% endif %}
+      {%- capture pub_link -%}
+        <span class="pub-entry__link"><a href="{{ paper_url }}"><i class="fa-solid fa-file-lines" aria-hidden="true"></i>Paper</a>{{ cite_html }}</span>
+      {%- endcapture -%}
       {% assign pub_links = pub_links | push: pub_link %}
     {% endif %}
     {% if entry.website %}
-      {% capture pub_link %}<a href="{{ entry.website }}">Project</a>{% endcapture %}
+      {%- capture pub_link -%}
+        <span class="pub-entry__link"><a href="{{ entry.website }}"><i class="fa-solid fa-globe" aria-hidden="true"></i>Website</a></span>
+      {%- endcapture -%}
       {% assign pub_links = pub_links | push: pub_link %}
     {% endif %}
-    {% if entry.code %}
-      {% capture pub_link %}<a href="{{ entry.code }}">Code</a>{% endcapture %}
+    {% assign code_url = entry.code %}
+    {% if entry.github_repo and code_url == null %}
+      {% assign code_url = entry.github_repo | prepend: 'https://github.com/' %}
+    {% endif %}
+    {% if code_url %}
+      {%- comment -%} paper_repos covers every github_repo in papers.bib; repos holds the owner's repos only. {%- endcomment -%}
+      {% assign star_count = site.data.github_stars.paper_repos[entry.github_repo] | default: site.data.github_stars.repos[entry.github_repo] %}
+      {% assign star_html = '' %}
+      {% if star_count > 0 %}
+        {% assign star_unit = ' stars' %}
+        {% if star_count == 1 %}{% assign star_unit = ' star' %}{% endif %}
+        {%- capture star_html -%}
+          <span class="pub-entry__count" title="{{ star_count }}{{ star_unit }}"><span class="sr-only">, </span>{{ star_count }}<span class="sr-only">{{ star_unit }}</span></span>
+        {%- endcapture -%}
+      {% endif %}
+      {%- capture pub_link -%}
+        <span class="pub-entry__link"><a href="{{ code_url }}"><i class="fa-brands fa-github" aria-hidden="true"></i>Code{{ star_html }}</a></span>
+      {%- endcapture -%}
       {% assign pub_links = pub_links | push: pub_link %}
-    {% elsif entry.github_repo %}
-      {% capture pub_link %}<a href="https://github.com/{{ entry.github_repo }}">Code</a>{% endcapture %}
+    {% endif %}
+    {% if entry.huggingface %}
+      {% assign hf_label = 'Model' %}
+      {% if entry.huggingface contains '/datasets/' %}
+        {% assign hf_label = 'Dataset' %}
+      {% elsif entry.huggingface contains '/spaces/' %}
+        {% assign hf_label = 'Demo' %}
+      {% endif %}
+      {% capture hf_icon %}{% include icons/huggingface.svg %}{% endcapture %}
+      {% assign hf_icon = hf_icon | strip %}
+      {%- capture pub_link -%}
+        <span class="pub-entry__link"><a href="{{ entry.huggingface }}" title="Hugging Face">{{ hf_icon }}{{ hf_label }}</a></span>
+      {%- endcapture -%}
       {% assign pub_links = pub_links | push: pub_link %}
     {% endif %}
     {% if entry.video %}
-      {% if site.enable_video_embedding %}
-        {% capture pub_link %}<button type="button" class="abstract" aria-expanded="false">Video</button>{% endcapture %}
-      {% else %}
-        {% capture pub_link %}<a href="{{ entry.video }}">Video</a>{% endcapture %}
-      {% endif %}
+      {%- capture pub_link -%}
+        {%- if site.enable_video_embedding -%}
+          <button type="button" class="pub-entry__link abstract" aria-expanded="false"><i class="fa-solid fa-video" aria-hidden="true"></i>Video</button>
+        {%- else -%}
+          <span class="pub-entry__link"><a href="{{ entry.video }}"><i class="fa-solid fa-video" aria-hidden="true"></i>Video</a></span>
+        {%- endif -%}
+      {%- endcapture -%}
       {% assign pub_links = pub_links | push: pub_link %}
     {% endif %}
     {% if entry.pdf %}
@@ -259,46 +307,55 @@
         {% assign pdf_url = entry.pdf | prepend: '/assets/pdf/' | relative_url %}
       {% endif %}
       {% if pdf_url != paper_url %}
-        {% capture pub_link %}<a href="{{ pdf_url }}">PDF</a>{% endcapture %}
+        {%- capture pub_link -%}
+          <span class="pub-entry__link"><a href="{{ pdf_url }}"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i>PDF</a></span>
+        {%- endcapture -%}
         {% assign pub_links = pub_links | push: pub_link %}
       {% endif %}
     {% endif %}
     {% if entry.slides %}
       {% if entry.slides contains '://' %}
-        {% capture pub_link %}<a href="{{ entry.slides }}">Slides</a>{% endcapture %}
+        {% assign link_url = entry.slides %}
       {% else %}
-        {% capture pub_link %}<a href="{{ entry.slides | prepend: '/assets/pdf/' | relative_url }}">Slides</a>{% endcapture %}
+        {% assign link_url = entry.slides | prepend: '/assets/pdf/' | relative_url %}
       {% endif %}
+      {%- capture pub_link -%}
+        <span class="pub-entry__link"><a href="{{ link_url }}"><i class="fa-solid fa-display" aria-hidden="true"></i>Slides</a></span>
+      {%- endcapture -%}
       {% assign pub_links = pub_links | push: pub_link %}
     {% endif %}
     {% if entry.poster %}
       {% if entry.poster contains '://' %}
-        {% capture pub_link %}<a href="{{ entry.poster }}">Poster</a>{% endcapture %}
+        {% assign link_url = entry.poster %}
       {% else %}
-        {% capture pub_link %}<a href="{{ entry.poster | prepend: '/assets/pdf/' | relative_url }}">Poster</a>{% endcapture %}
+        {% assign link_url = entry.poster | prepend: '/assets/pdf/' | relative_url %}
       {% endif %}
+      {%- capture pub_link -%}
+        <span class="pub-entry__link"><a href="{{ link_url }}"><i class="fa-solid fa-image" aria-hidden="true"></i>Poster</a></span>
+      {%- endcapture -%}
       {% assign pub_links = pub_links | push: pub_link %}
     {% endif %}
     {% if entry.supp %}
       {% if entry.supp contains '://' %}
-        {% capture pub_link %}<a href="{{ entry.supp }}">Supp</a>{% endcapture %}
+        {% assign link_url = entry.supp %}
       {% else %}
-        {% capture pub_link %}<a href="{{ entry.supp | prepend: '/assets/pdf/' | relative_url }}">Supp</a>{% endcapture %}
+        {% assign link_url = entry.supp | prepend: '/assets/pdf/' | relative_url %}
       {% endif %}
+      {%- capture pub_link -%}
+        <span class="pub-entry__link"><a href="{{ link_url }}"><i class="fa-solid fa-paperclip" aria-hidden="true"></i>Supp</a></span>
+      {%- endcapture -%}
       {% assign pub_links = pub_links | push: pub_link %}
     {% endif %}
     {% if entry.blog %}
-      {% capture pub_link %}<a href="{{ entry.blog }}">Blog</a>{% endcapture %}
+      {%- capture pub_link -%}
+        <span class="pub-entry__link"><a href="{{ entry.blog }}"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i>Blog</a></span>
+      {%- endcapture -%}
       {% assign pub_links = pub_links | push: pub_link %}
     {% endif %}
 
-    {%- comment -%}
-      The bullet is glued to the item before it (&nbsp;) and followed by a normal space, so a
-      long row wraps after a bullet, never before one.
-    {%- endcomment -%}
     {% if pub_links.size > 0 %}
       <div class="pub-entry__links">
-        {{- pub_links | join: '&nbsp;<span class="pub-entry__sep" aria-hidden="true">•</span> ' -}}
+        {{- pub_links | join: ' ' -}}
       </div>
     {% endif %}
 
