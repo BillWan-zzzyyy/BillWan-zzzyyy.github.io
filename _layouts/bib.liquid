@@ -283,7 +283,7 @@
       {% elsif entry.huggingface contains '/spaces/' %}
         {% assign hf_label = 'Demo' %}
       {% endif %}
-      {% capture hf_icon %}{% include icons/huggingface.svg %}{% endcapture %}
+      {% capture hf_icon %}{% include icons/huggingface.liquid %}{% endcapture %}
       {% assign hf_icon = hf_icon | strip %}
       {%- capture pub_link -%}
         <span class="pub-entry__link"><a href="{{ entry.huggingface }}" title="Hugging Face">{{ hf_icon }}{{ hf_label }}</a></span>
